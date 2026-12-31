@@ -2,4 +2,4 @@
 # so the build just copies the site's files into dist.
 [build]
   publish = "dist"
-  command = "rm -rf dist && mkdir dist && cp -r index.html 404.html _redirects about assets img privacy projects services shop dist/"
+  command = "rm -rf dist && mkdir dist && cp -r index.html 404.html _redirects about assets img privacy projects services shop watch dist/"
