@@ -683,7 +683,7 @@ def watch_page(data):
 {nav("../", "watch")}
 <main>
   <section class="pg-hero premiere" aria-labelledby="title">
-    <div class="bg"><img src="{img(main_film['hero'], 2400)}" alt="" fetchpriority="high"></div>
+    <div class="bg"><img src="{img('img/site/nihdo-timer.jpg', 2400)}" alt="" fetchpriority="high"></div>
     <div class="in">
       <p class="eyebrow">The premiere</p>
       <h1 id="title" class="cinzel">{t}</h1>
