@@ -118,9 +118,10 @@ def page(p, nxt):
                f"&amp;iv_load_policy=3&amp;start={p.get('bg_start', 8)}")
         yt = f'<iframe class="yt" id="yt" title="" tabindex="-1" aria-hidden="true" allow="autoplay; encrypted-media" data-src="{src}"></iframe>'
     actions = []
-    if p["trailer"]:
-        label = "Watch the teaser" if p.get("teaser") else "Watch the trailer" if is_film else "Watch"
-        actions.append(f'<button class="play" type="button" data-trailer="{e(p["trailer"])}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>{label}</button>')
+    main_video = p.get("film") or p["trailer"]
+    if main_video:
+        label = "Watch the film" if p.get("film") else "Watch the teaser" if p.get("teaser") else "Watch the trailer" if is_film else "Watch"
+        actions.append(f'<button class="play" type="button" data-trailer="{e(main_video)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>{label}</button>')
     actions.append('<a class="lnk" href="#story">The story</a>')
     title_cls = ' class="cinzel"' if p["slug"] == "nothing-i-havent-dreamt-of" else ""
     es = f'<p class="es">{e(p["title_es"])}</p>' if p["title_es"] else ""
@@ -279,8 +280,8 @@ def page(p, nxt):
     if making: sub_links.append('<a href="#making">Making</a>')
     sub_links.append('<a href="#credits">Credits</a>')
     if gallery: sub_links.append(f'<a href="#stills">{"BTS" if p.get("gallery_title") else "Stills"}</a>')
-    if p["trailer"]:
-        sub_links.append(f'<button class="watch" type="button" data-trailer="{e(p["trailer"])}">Watch</button>')
+    if main_video:
+        sub_links.append(f'<button class="watch" type="button" data-trailer="{e(main_video)}">Watch</button>')
     subnav = (f'<div class="subnav"><div class="wrap"><strong>{t}</strong>'
               f'<nav aria-label="On this page">{"".join(sub_links)}</nav></div></div>')
 
