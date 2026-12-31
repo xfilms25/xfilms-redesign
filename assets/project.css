@@ -328,3 +328,6 @@ img.px{transform:translateY(var(--py,0)) scale(1.14);will-change:transform}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* phones: keep Watch reachable in the menu bar */
+@media (max-width:900px){.nav ul{display:flex}.nav ul li:not(.w){display:none}}

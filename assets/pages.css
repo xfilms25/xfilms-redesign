@@ -146,3 +146,12 @@
   .sizes{grid-template-columns:1fr 1fr}
   .specs{grid-template-columns:1fr}
 }
+
+/* watch: premiere countdown */
+.premiere{min-height:100svh}
+.premiere h1.cinzel{font-family:var(--title);font-size:clamp(36px,6vw,88px);max-width:16ch}
+.timer{display:flex;gap:clamp(18px,4vw,52px)}
+.timer div{display:grid;justify-items:center;gap:6px}
+.timer b{font-family:var(--poster);font-weight:500;font-size:clamp(42px,7vw,96px);line-height:1;color:var(--red);filter:var(--glow);font-variant-numeric:tabular-nums}
+.timer span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey)}
+.premiere .when{font-family:var(--voice);font-style:italic;font-size:20px;margin:16px 0 0}

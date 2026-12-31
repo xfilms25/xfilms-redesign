@@ -3,6 +3,7 @@
    and swapped back when the visitor returns to English. To add or fix a translation, edit ES. */
 (() => {
   const ES = {
+    "Premiere": "Estreno", "The premiere": "El estreno", "Watch \u00b7 X Films": "Ver · X Films", "Days": "Días", "Hours": "Horas", "Minutes": "Minutos", "Seconds": "Segundos", "Tap to watch": "Toca para ver", "Watch the film": "Ver la película", "The premiere and the short films": "El estreno y los cortos",
     /* menu, footer, common */
     "Films": "Películas", "Music Videos": "Videoclips", "Commercials": "Comerciales", "Services": "Servicios", "About": "Nosotros", "Shop": "Tienda",
     "Book us": "Contrátanos", "Menu": "Menú", "X Films home": "Inicio de X Films", "Previous": "Anterior", "Next": "Siguiente", "PLAY": "VER",

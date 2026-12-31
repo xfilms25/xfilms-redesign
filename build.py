@@ -19,7 +19,7 @@ ENC = {"name": "Escuela Nacional de Cine", "url": "https://encvenezuela.org/",
 
 def asset_version():
     h = hashlib.sha1()
-    for f in ("assets/project.css", "assets/project.js", "assets/pages.css", "assets/i18n.js", "assets/search.js"):
+    for f in ("assets/project.css", "assets/project.js", "assets/pages.css", "assets/i18n.js", "assets/search.js", "assets/watch.js"):
         h.update((ROOT / f).read_bytes())
     return h.hexdigest()[:8]
 
@@ -46,10 +46,10 @@ def wa(text):
 
 
 def nav(base, current=""):
-    items = [("Films", "#films", ""), ("Music Videos", "#work", ""), ("Commercials", "#work", ""),
+    items = [("Watch", "watch/", "watch"), ("Films", "#films", ""), ("Music Videos", "#work", ""), ("Commercials", "#work", ""),
              ("Services", "services/", "services"), ("About", "about/", "about"), ("Shop", "shop/", "shop")]
     lis = "".join(
-        f'<li><a href="{base}{(h if h.endswith("/") else h)}"{" aria-current=\"page\"" if key and key == current else ""}>{n}</a></li>'
+        f'<li{" class=\"w\"" if key == "watch" else ""}><a href="{base}{(h if h.endswith("/") else h)}"{" aria-current=\"page\"" if key and key == current else ""}>{n}</a></li>'
         for n, h, key in items)
     return f"""<header class="nav">
   <div class="wrap">
@@ -64,7 +64,7 @@ def footer(base):
     return f"""<footer>
   <div class="wrap">
     <div class="fcols">
-      <div><h4>Watch</h4><ul><li><a href="{base}#films">Short films</a></li><li><a href="{base}#work">Music videos</a></li><li><a href="{base}#work">Commercials</a></li></ul></div>
+      <div><h4>Watch</h4><ul><li><a href="{base}watch/">Premiere</a></li><li><a href="{base}#films">Short films</a></li><li><a href="{base}#work">Music videos</a></li><li><a href="{base}#work">Commercials</a></li></ul></div>
       <div><h4>Work with us</h4><ul><li><a href="{base}services/">Services</a></li><li><a href="{base}services/#rental">Equipment rental</a></li><li><a href="{base}#book">Book us</a></li></ul></div>
       <div><h4>X Films</h4><ul><li><a href="{base}about/">About</a></li><li><a href="{base}shop/">Shop · Night Haze</a></li><li><a href="{wa('Hello X Films')}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="{base}privacy/">Privacy</a></li></ul></div>
       <div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/xstudios.films" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.youtube.com/@X-STUDIOS-0" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://www.facebook.com/share/1B4C5CS3aY/" target="_blank" rel="noopener">Facebook</a></li></ul></div>
@@ -641,6 +641,7 @@ def build_search(data):
                       "d": p["director"], "c": " · ".join(names), "x": " · ".join(crew), "u": f"projects/{p['slug']}/", "img": p["hero"],
                       "quick": p["slug"] == "nothing-i-havent-dreamt-of"})
     pages = [
+        {"t": "Watch", "sub": "The premiere and the short films", "u": "watch/", "icon": "▶", "quick": True, "x": "premiere · estreno · cortos · short films"},
         {"t": "Services", "sub": "Production, cinematography, post-production and rental", "u": "services/", "icon": "✦", "quick": True,
          "x": "Weddings & events · Music videos · Commercials · Narrative · Film production · Director of photography · Post-production · Editing · Color grading · Visual effects · Sound design"},
         {"t": "Equipment rental", "sub": "High-end cinema cameras, lenses, lighting and grip equipment for your next production.", "u": "services/#rental", "icon": "◎",
@@ -657,6 +658,60 @@ def build_search(data):
         items.append(pg)
     (ROOT / "assets" / "search.json").write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
     print("built assets/search.json")
+
+
+def watch_page(data):
+    """watch/index.html: countdown to the premiere, then every short film."""
+    main_film = next(p for p in data if p.get("premiere"))
+    t = e(main_film["title"])
+    cards = []
+    for p in data:
+        if p["kind"] != "Short film" or p is main_film:
+            continue
+        vid = p.get("film") or p["trailer"]
+        if not vid:
+            continue
+        label = "Watch the film" if p.get("film") else "Watch the teaser" if p.get("teaser") else "Watch the trailer"
+        cards.append(f'<button class="spot" type="button" data-trailer="{e(vid)}">'
+                     f'<span class="pic"><img src="{img(p["hero"], 1200)}" alt="" loading="lazy"><span class="pl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg></span></span>'
+                     f'<span class="meta"><span class="k">{label}</span><span class="h">{e(p["title"])}</span>'
+                     f'<span class="d">{e(p["tagline"])}</span></span></button>')
+    units = "".join(f'<div><b data-u="{u}" data-i18n-skip>--</b><span>{n}</span></div>'
+                    for u, n in (("d", "Days"), ("h", "Hours"), ("m", "Minutes"), ("s", "Seconds")))
+    return head("Watch · X Films", "Watch the short films from X Films.", img(main_film["hero"], 1200), "../", "pages.css") + f"""
+<body>
+{nav("../", "watch")}
+<main>
+  <section class="pg-hero premiere" aria-labelledby="title">
+    <div class="bg"><img src="{img(main_film['hero'], 2400)}" alt="" fetchpriority="high"></div>
+    <div class="in">
+      <p class="eyebrow">The premiere</p>
+      <h1 id="title" class="cinzel">{t}</h1>
+      <div id="countdown" data-date="{e(main_film['premiere'])}" data-film="{e(main_film.get('film', ''))}">
+        <div class="timer" role="timer">{units}</div>
+        <p class="when" data-i18n-skip></p>
+      </div>
+      <div class="actions">
+        <button class="play" id="main-play" type="button" data-trailer="{e(main_film['trailer'])}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span>Watch the trailer</span></button>
+        <a class="lnk" href="../projects/{main_film['slug']}/#game">Play the game</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="shorts-h">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="shorts-h">Short films</h2><p>Tap to watch</p></div>
+      <div class="spot-grid">{"".join(cards)}</div>
+    </div>
+  </section>
+</main>
+{footer("../")}
+<dialog id="player" aria-label="Video player"><button class="x" type="button" aria-label="Close">×</button><div class="box"><div class="frame"><iframe title="X Films player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="about:blank"></iframe></div></div></dialog>
+<script src="../assets/project.js?v={VER}"></script>
+<script src="../assets/watch.js?v={VER}"></script>
+</body>
+</html>
+"""
 
 
 def privacy_page():
@@ -689,7 +744,7 @@ def privacy_page():
 def build_pages():
     data = json.loads((ROOT / "projects.json").read_text(encoding="utf-8"))["projects"]
     build_search(data)
-    for name, html_ in (("about", about_page(data)), ("services", services_page(data)), ("shop", shop_page()), ("privacy", privacy_page())):
+    for name, html_ in (("about", about_page(data)), ("services", services_page(data)), ("shop", shop_page()), ("privacy", privacy_page()), ("watch", watch_page(data))):
         out = ROOT / name / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html_.replace("@@BASE@@", "../"), encoding="utf-8")
